@@ -1,0 +1,3 @@
+makeTrackFunc()
+
+fprintf('Hi!')
