@@ -10,8 +10,9 @@ function [Total_Points, Endurance_Score, Autocross_Score, ...
     ggv = makeGGVc(car);
 
     % Load tracks
-    enduro_track = 'michigan_enduro_2025_L6_v1.csv';
-    autocross_track = 'autox_2025_r2.csv';
+    data_root = fullfile(fileparts(mfilename('fullpath')), '..', 'data', 'tracks');
+    enduro_track = fullfile(data_root, 'michigan_enduro_2025_L6_v1.csv');
+    autocross_track = fullfile(data_root, 'autox_2025_r2.csv');
     accel_track = repmat([1, 0], 95, 1);
     skidpad_radius = 15.25/2;
     cone_dist = 0.25; % how far skidpad drivers stay from the cones

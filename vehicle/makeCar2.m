@@ -10,11 +10,17 @@ function car = makeCar2(mass, h_cg, tw, wb, wdf, lltd, cla, cda, cop, torque_fil
         cla = 2.7;
         cda = 1;
         cop = 0.5;
-        torque_file = "torque_curve.xlsx";
+        torque_file = "";
         finalGear = 40/11;
         powerMultiplier = 1;
         rs = 40000;
         iag = 0;
+    end
+
+    if torque_file == ""
+        torque_file = fullfile(fileparts(mfilename('fullpath')), '..', 'data', 'powertrain', 'torque_curve.xlsx');
+    elseif ~isfile(torque_file)
+        torque_file = fullfile(fileparts(mfilename('fullpath')), '..', 'data', 'powertrain', torque_file);
     end
 
     car = struct;

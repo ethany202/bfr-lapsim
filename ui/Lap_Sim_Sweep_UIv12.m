@@ -63,7 +63,7 @@ function Lap_Sim_Sweep_UIv12()
     y_pos = y_pos - spacing; uilabel(pnlBaseline, 'Position', [20 y_pos 140 22], 'Text', 'Power Multiplier:');
     pwrFld = uieditfield(pnlBaseline, 'numeric', 'Position', [160 y_pos wBox 22], 'Value', 1.0);
     y_pos = y_pos - spacing; uilabel(pnlBaseline, 'Position', [20 y_pos 140 22], 'Text', 'Torque File:');
-    torqueFld = uieditfield(pnlBaseline, 'text', 'Position', [160 y_pos wBox 22], 'Value', 'torque_curve.xlsx');
+    torqueFld = uieditfield(pnlBaseline, 'text', 'Position', [160 y_pos wBox 22], 'Value', 'torque_curve.xlsx');  % filename only; resolved from data/powertrain/ automatically
     y_pos = y_pos - spacing; uilabel(pnlBaseline, 'Position', [20 y_pos 140 22], 'Text', 'Roll Stiffness:');
     RS_Fld = uieditfield(pnlBaseline, 'numeric', 'Position', [160 y_pos wBox 22], 'Value', 40000, 'Limits', [5000 80000]);
     y_pos = y_pos - spacing; uilabel(pnlBaseline, 'Position', [20 y_pos 140 22], 'Text', 'Camber Gain:');
