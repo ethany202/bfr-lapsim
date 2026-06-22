@@ -67,13 +67,13 @@ function ggv = makeGGVc(car)
     end
     fprintf(repmat('\b',1,lineLen))
     fprintf('Cornering Envelope Complete! \n')
-    cornering = csaps(radii,velocity_y);
-    cornering2 = csaps(velocity_y, Ays);
+    cornering = spline(radii,velocity_y);
+    cornering2 = spline(velocity_y, Ays);
     curvature = 1 ./ radii;
     % Limit Ay to not violate max vel
     curvature = [curvature, 0];
     velocity_y2 = [velocity_y; car.pwr.maxVel];
-    cornering3 = csaps(curvature, velocity_y2);
+    cornering3 = spline(curvature, velocity_y2);
     
     % Find accel ability
     vels = 3:3:36;
@@ -94,8 +94,8 @@ function ggv = makeGGVc(car)
             Axg = Axg + sense * diff;
         end     
     end
-    accel = csaps(vels, Axs);
-    power = csaps(vels, Ps);
+    accel = spline(vels, Axs);
+    power = spline(vels, Ps);
 %     fnplt(accel)
     % Find deccel ability
     vels = 3:3:36;
@@ -114,7 +114,7 @@ function ggv = makeGGVc(car)
             Axg = Axg + sense * diff;
         end     
     end
-    deccel = csaps(vels, Axs);
+    deccel = spline(vels, Axs);
 %     fnplt(deccel)
 
     % Plot ggv
@@ -161,9 +161,9 @@ function plotGGV(accel, deccel, cornering2)
     
     % 2. Evaluate the csaps splines over the velocity grid
     % Using fnval to get values from the csaps structures
-    ax_acc_val = fnval(accel, V_grid);
-    ax_dec_val = fnval(deccel, V_grid); 
-    ay_val = fnval(cornering2, V_grid);
+    ax_acc_val = ppval(accel, V_grid);
+    ax_dec_val = ppval(deccel, V_grid); 
+    ay_val = ppval(cornering2, V_grid);
     
     % 3. Calculate Ay (Lateral)
     % Assuming cornering limit is symmetric left and right

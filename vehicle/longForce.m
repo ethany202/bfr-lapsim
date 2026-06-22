@@ -47,14 +47,14 @@ function [Ax, P_eng] = longForce(Axg, car, V, dir)
     if gear == 1
         revs = max(8000, revs); % clutch slipping
     end
-    Nm = fnval(car.pwr.torque, revs) * car.pwr.gears(gear) * car.pwr.finalGear * car.pwr.primaryGear; % run from 4th gear
+    Nm = ppval(car.pwr.torque, revs) * car.pwr.gears(gear) * car.pwr.finalGear * car.pwr.primaryGear; % run from 4th gear
     Fx_eng = Nm / car.tireRadius;
     Fx_eng = Fx_eng - (0.5 * 1.225 * CdA * V^2); % drag
     if V > maxVel
         Fx_eng = min(0, Fx_eng);
     end
     Fx = min(Fx, Fx_eng);
-    P_eng = fnval(car.pwr.torque, revs) * revs / 9.5488; % Watts
+    P_eng = ppval(car.pwr.torque, revs) * revs / 9.5488; % Watts
     if Fx_eng > Fx
         P_eng = Fx / Fx_eng;
     end

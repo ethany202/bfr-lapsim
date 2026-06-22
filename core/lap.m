@@ -51,13 +51,13 @@ function [lapTime, dat] = lap(car, ggv, track, closed, refLap)
     for i = 1:n
         V = Vfs(i);
         c = abs(curvatures(i));
-        vmax = fnval(ggv.cornering, c); % m/s2
+        vmax = ppval(ggv.cornering, c); % m/s2
         Ay_max = max(vmax^2 * c, 0.001); % get rid of div/0 err
         if V < vmax % car can accelerate
             Ay = V^2 * c; % m/s2
-            Ax_max = fnval(ggv.accel, V); % m/s2
-            Ax = sqrt(Ax_max^2 * (1 - (Ay / Ay_max)));
-            Vfs(i+1) = sqrt(V^2 + 2 * Ax * lengths(i));
+            Ax_max = ppval(ggv.accel, V); % m/s2
+            Ax = sqrt(max(0, Ax_max^2 * (1 - (Ay / Ay_max))));
+            Vfs(i+1) = sqrt(max(0, V^2 + 2 * Ax * lengths(i)));
         else
             Vfs(i+1) = vmax;
             Ax = 0;
@@ -86,7 +86,7 @@ function [lapTime, dat] = lap(car, ggv, track, closed, refLap)
         V = Vrs(i+1);
 %         fprintf('V = %.2f @ step %.0f \n', V, i)
         c = abs(curvatures(i));      
-        vmax = fnval(ggv.cornering, c); % m/s
+        vmax = ppval(ggv.cornering, c); % m/s
         Ay_max = max(vmax^2 * c, 0.001); % get rid of div/0 err
         % Aymax correction for dynamic wait
         if i > 1
@@ -96,9 +96,11 @@ function [lapTime, dat] = lap(car, ggv, track, closed, refLap)
         end
         if V < vmax
             Ay = V^2 * c; % m/s2
-            Ax_max = -1*fnval(ggv.deccel, V); % m/s2
-            Ax = sqrt(Ax_max^2 * (1 - (Ay / Ay_max)));
-            Vrs(i) = sqrt(V^2 + 2 * Ax * lengths(i));
+            Ax_max = -1*ppval(ggv.deccel, V); % m/s2
+            % Bug #7: dAy_max correction (above) can push Ay_max below Ay, producing
+            % imaginary sqrt — guard with max(0,...) to keep velocities real.
+            Ax = sqrt(max(0, Ax_max^2 * (1 - (Ay / Ay_max))));
+            Vrs(i) = sqrt(max(0, V^2 + 2 * Ax * lengths(i)));
         else
             Vrs(i) = vmax;
             Ay = Ay_max;
@@ -145,7 +147,7 @@ function [lapTime, dat] = lap(car, ggv, track, closed, refLap)
     % Effiiency calcs
     for i = 1:n
         if Axs(i) > 0
-            power(i) = fnval(ggv.power, Vs(i)) * Axs(i)/fnval(ggv.accel, Vs(i));
+            power(i) = ppval(ggv.power, Vs(i)) * Axs(i)/ppval(ggv.accel, Vs(i));
         end
     end
     energy = power .* (lengths ./ Vs);   % J

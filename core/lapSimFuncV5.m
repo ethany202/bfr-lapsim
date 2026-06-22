@@ -73,7 +73,7 @@ function [Total_Points, Endurance_Score, Autocross_Score, ...
 
     % Skidpad sim
 %     [skidpad_lapTime, ~] = lap(car, ggv, skidpad_track);
-    skidpadVel = fnval(ggv.cornering, skidpad_curvature);
+    skidpadVel = ppval(ggv.cornering, skidpad_curvature);
     skidpad_lapTime = skidpad_length / skidpadVel;
     % Max score est from normal dist
     skidpad_time = skidpad_lapTime / driverConsistencySkidpad - driverStdDev * sqrt(2*log(4));
