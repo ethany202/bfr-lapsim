@@ -26,7 +26,13 @@ function [Ax, P_eng] = longForce(Axg, car, V, dir)
     end
 
     if dir == -1 % braking
-        Ax = -1* sum(Fx(:)) / car.m; % m/s2
+        % Fixed front/rear brake proportioning: whichever axle hits its
+        % tire limit first under that split caps total braking force.
+        brakeBias = car.pwr.brakeBias; % 0-1, % front
+        Fx_front_limit = sum(Fx(1,:));
+        Fx_rear_limit = sum(Fx(2,:));
+        Fx_total = min(Fx_front_limit/brakeBias, Fx_rear_limit/(1-brakeBias));
+        Ax = -1 * Fx_total / car.m; % m/s2
         P_eng = 0;
         return
     else % accel
@@ -47,7 +53,7 @@ function [Ax, P_eng] = longForce(Axg, car, V, dir)
     if gear == 1
         revs = max(8000, revs); % clutch slipping
     end
-    Nm = ppval(car.pwr.torque, revs) * car.pwr.gears(gear) * car.pwr.finalGear * car.pwr.primaryGear; % run from 4th gear
+    Nm = ppval(car.pwr.torque, revs) * car.pwr.gears(gear) * car.pwr.finalGear * car.pwr.primaryGear * car.pwr.drivetrainEff; % run from 4th gear
     Fx_eng = Nm / car.tireRadius;
     Fx_eng = Fx_eng - (0.5 * 1.225 * CdA * V^2); % drag
     if V > maxVel

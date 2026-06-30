@@ -13,7 +13,8 @@ function Fz = loadTransfer(car, Ay, Ax, V)
 
     % Find downforce
     DF = ClA * 1.225 * 0.5 * V^2; % N
-    DFz = [DF*CoP, DF*CoP; DF*(1-CoP), DF*(1-CoP)];
+    % Split each axle's downforce share across its two wheels (was double-counted)
+    DFz = [DF*CoP/2, DF*CoP/2; DF*(1-CoP)/2, DF*(1-CoP)/2];
 
     % Find wheel loads
     % Lateral load transfer

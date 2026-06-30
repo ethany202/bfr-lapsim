@@ -24,20 +24,20 @@ function [Ay, Mz] = corneringForce(Ayg, R, car, af, ar)
     beta = ar + b*r/V; % Rad
     delta = beta+a*r/V - af; % Rad
 
-    % Find pitch and roll (make later)
-    phif = 0;
-    phir = 0;
+    % Find roll angle from lateral load transfer (chassis treated as rigid in roll)
+    phi = Ayg * car.m * cg / (rgf + rgr); % rad
 
-    % find IAs
-%     IA_fo = car.sus.camberF(delta, phif); % rad
-%     IA_fi = car.sus.camberF(-delta, -phif); % rad
-%     IA_ro = car.sus.camberR(delta, phif); % rad
-%     IA_ri = car.sus.camberR(-delta, -phif); % rad
-%     IA = [IA_fo, IA_fi; IA_ro; IA_ri]; % rad
-    IA = [0 0; 0 0];
+    % find IAs - camber gain (iag) converts roll angle into camber loss at
+    % the outer (load-dominant) tire; inner tire stays near its static
+    % setting since it carries little load and barely affects total Fy
+    IA_fo = -car.sus.iag * phi; % rad
+    IA_ro = -car.sus.iag * phi; % rad
+    IA = [IA_fo, 0; IA_ro, 0]; % rad
 
-    % set alphas
-    alpha = [af, af; ar, ar]; % rad
+    % set alphas - outer/inner tires see different slip angle because the
+    % track-width offset from the yaw center adds/subtracts tw/(2*R)
+    dAlpha = tw / (2*R); % rad
+    alpha = [af - dAlpha, af + dAlpha; ar - dAlpha, ar + dAlpha]; % rad
 
     % Now use tire model to find fy
     Fy = zeros(2); % N
@@ -45,9 +45,6 @@ function [Ay, Mz] = corneringForce(Ayg, R, car, af, ar)
         [Fy(tire), ~] = car.tire(Fz(tire), IA(tire), alpha(tire)); % N
     end
 
-    % Adjustment
-    adj = 1 - (car.sus.rgf/40000/50);
-
-    Ay = adj * sum(Fy(:)) / car.m; % m/s2
+    Ay = sum(Fy(:)) / car.m; % m/s2
     Mz = a * (Fy(1)+Fy(3)) - b * (Fy(2) + Fy(4)); % Nm (OS > 0, US < 0)
 end
